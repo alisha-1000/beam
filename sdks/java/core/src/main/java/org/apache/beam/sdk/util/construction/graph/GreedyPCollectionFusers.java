@@ -208,6 +208,12 @@ class GreedyPCollectionFusers {
     }
     try {
       ParDoPayload payload = ParDoPayload.parseFrom(parDo.getTransform().getSpec().getPayload());
+      if (payload.getRequiresStableInput()
+          && Boolean.getBoolean("beam.bench.breakBeforeStableInput")) {
+        // BENCHMARK ONLY (#24655): break fusion before a @RequiresStableInput ParDo so its input
+        // is materialized at a stage boundary.
+        return false;
+      }
       if (Maps.filterKeys(
               parDo.getTransform().getInputsMap(),
               s -> payload.getTimerFamilySpecsMap().containsKey(s))
